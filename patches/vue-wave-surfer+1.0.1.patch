@@ -1,0 +1,13 @@
+diff --git a/node_modules/vue-wave-surfer/src/VueWaveSurfer.vue b/node_modules/vue-wave-surfer/src/VueWaveSurfer.vue
+index 06adbfe..305da90 100644
+--- a/node_modules/vue-wave-surfer/src/VueWaveSurfer.vue
++++ b/node_modules/vue-wave-surfer/src/VueWaveSurfer.vue
+@@ -15,7 +15,7 @@ export default {
+     let options = this.options;
+     let wsOptions = Object.assign({ container: this.$el }, options);
+     this.waveSurfer = new WaveSurfer.create(wsOptions);
+-    this.waveSurfer.load(this.src);
++    // this.waveSurfer.load(this.src);
+   },
+   beforeDestroy() {
+     this.waveSurfer.destroy();

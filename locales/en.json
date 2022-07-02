@@ -1,0 +1,93 @@
+{
+  "page": {
+    "index": {
+      "titleLine": "Your shadowings will be automatically saved in cloud machines.",
+      "step": "step",
+      "assignment": "in task",
+      "demo": "demo mode",
+      "instrS": "Shadow the presented audio. You can record only once.",
+      "instrSS": "Shadow while viewing the script. You can record only once.",
+      "instrS0": "You can record only once with no audio presented.",
+      "instrSS0": "Shadow while viewing the script with no audio presented. You can record only once.",
+      "instrRS": "Shadow the presented audio. With any mistakes in recording, you must record again.",
+      "instrRSS": "Shadow while viewing the script. With any mistakes in recording, you must record again.",
+      "instrRS0": "With any mistakes in recording, you must record again. No audio is presented.",
+      "instrRSS0": "Shadow while viewing the script. With any mistakes in recording, you must record again. No audio is presented.",
+      "browserError": "This browser does not support the recording function!",
+      "lastUpdate": "（Last Update：20/09/2021）",
+      "title": "Title",
+      "toNextRecording": "proceed to next",
+      "intro1": "Aren't you using the built-in speaker to listen to the model audio?",
+      "intro2": "You should listen to the model audio through earphones or headphones.",
+      "intro3": "Audio output device：",
+      "stop": "STOP",
+      "play": "PLAY",
+      "hint": "HINT：",
+      "recordAgain": "If you made any mistakes, record it again.",
+      "noAudio": "No audio is presented.",
+      "readByYourself": "Please read it by yourself",
+      "enterNumber": "Enter personal number.",
+      "finish": "finish",
+      "next": "go to next passage",
+      "recordStop": "stop recording",
+      "recordOneMore": "record again",
+      "recordStart": "start recording",
+      "getError": "Failed to get %{number}. Please contact the administrator.",
+      "getIdError": "Failed to get the recorded audio ID: %{Id}. Please contact the administrator.",
+      "downloadError": "Failed to download the recorded audio %{key}. Please contact the administrator.",
+      "getUserError": "Failed to get the user information. Please contact the administrator."
+    },
+    "refCode": {
+      "enter": "go",
+      "instruction": "The reference code is as follows. Copy the reference code using the button below the displayed reference code.",
+      "copy": "copy"
+    },
+    "list": {
+      "logout": "Log out"
+    },
+    "login": {
+      "loginId": "Login ID",
+      "login": "Login",
+      "password": "password",
+      "newPassword": "new password",
+      "checkNewPassword": "new password (check)",
+      "changePassword": "change password",
+      "passwordCaution": "Your password has not been changed from the initial password. Please reset your password.",
+      "numberError": "password needs to be more than 6 letters",
+      "matchError": "Password (confirmation) does not match!",
+      "requireError": "The password does not meet the requirements.",
+      "missError": "login ID or password is wrong."
+    },
+    "about": {
+      "line1": "This Shadowing Saver is now in operation as ver %{version}.",
+      "line2": "If you have any questions, please contact us at shadowing[at]gavo.t.u-tokyo.ac.jp. We may update the system as requested.",
+      "line3": "Requirements for your recording environment",
+      "line4": "Please record in a quiet room. Your recordings will be analyzed automatically. If your recordings are made with some noise, the accuracy of the analysis may be reduced.",
+      "line5": "About shadowing",
+      "line6": "Shadowing is a special form of training in which you listen to the presented audio and repeat it with a very short delay, which is about 1 sec. It involves listening, understanding, and speaking at the same time.",
+      "line7": "Script-shadowing means that you will be shadowing while viewing the content (script) of the presented audio. Please do not read aloud the script before the speech is presented but shadow while listening to the presented audio with the script. You may be asked to shadow a presented audio several times and script-shadow it only once. Each of your shadowings is to be recorded, but if you misread the script while script-shadowing, you must stop recording and start recording your script-shadowing again from the beginning. It should be noted that your script-shadowing will be used in the automatic analysis as the smoothest shadowing.",
+      "line8": "In both shadowing and script-shadowing, the recording automatically ends 5 seconds after the end of audio presentation. It is then automatically transferred to the server. The transferred audio can be retrieved using its reference code.",
+      "line9": "Disclaimer",
+      "line10": "The developers of this site shall not be liable for any damages incurred by site users or third parties due to the use of this site or the inability to use this site.",
+      "contact": "Contact Information",
+      "mail": "shadowing[at]gavo.t.u-tokyo.ac.jp",
+      "name1": "Nobuaki Minematsu（The University of Tokyo）",
+      "name2": "Tazuko Nishimura（Premium Medical English / The University of Tokyo）",
+      "name3": "Noriko Nakanishi（Kobe Gakuin University）"
+    },
+    "recordingSearcher": {
+      "title": "Search for previously saved shadowing audio.",
+      "enter": "Enter your reference code.",
+      "search": "search",
+      "noneError": "The voice for the reference code did not exist.",
+      "SSS": "S = shadowing、 SS = Script Shadowing",
+      "report": "report",
+      "downloadAll": "Download all"
+    }
+  },
+  "component": {
+    "about": {
+      "title": "About Shadowing Saver"
+    }
+  }
+}

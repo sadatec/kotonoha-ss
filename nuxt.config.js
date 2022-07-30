@@ -1,10 +1,11 @@
 import colors from 'vuetify/es5/util/colors'
 
 export default {
-  // router: {
-  //   // base: '/shadowingsaver/', // For prd
-  //   base: '/shadowingsaver/dev/', // For dev
-  // },
+  router: {
+     base: '/',
+     // base: '/shadowingsaver/', // For prd
+     //base: '/dev/', // For dev
+  },
   // Disable server-side rendering: https://go.nuxtjs.dev/ssr-mode
   ssr: false,
 

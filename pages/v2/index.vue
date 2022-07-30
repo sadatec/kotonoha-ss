@@ -10,6 +10,9 @@
         <a @click="() => changeLocale(locale.code)">
           {{ locale.name }}
         </a>
+        <a style="color: red" @click="gotoListPage">
+          {{ $t('page.index.gotoTop') }}
+        </a>
       </div>
 
       <div class="text-h4">
@@ -673,6 +676,9 @@ export default {
       this.isRecorded = false
       this.shadowPlayer.empty()
       this.canRecord = true
+    },
+    gotoListPage() {
+      this.$router.push('/list')
     },
   },
 }

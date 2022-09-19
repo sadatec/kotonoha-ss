@@ -111,7 +111,7 @@
 
           <div>{{ instructionText }}</div>
           <div class="text-h6 mt-2">
-            {{ $t('page.index.title') }}：{{ title }}
+            {{ $t('page.index.title') }}：<span v-html="title"></span> <!--{{ title }} -->
           </div>
           <div v-if="hint" class="text-body-2">
             <!-- eslint-disable-next-line vue/no-v-html -->

@@ -3,6 +3,7 @@
     :headers="headers"
     :items="units"
     :search="search"
+    :multi-sort="true"
     class="elevation-1 my-16"
   >
     <template #top>
@@ -94,6 +95,10 @@
       <span>{{ new Date(item.created_at.toDate()).toLocaleString() }}</span>
     </template>
 
+    <template #[`item.status`]="{ item }">
+      <span>{{ item.isDone === true ? '完了' : '' }}</span>
+    </template>
+
     <template #[`item.actions`]="{ item }">
       <v-icon small @click="openDeleteDialog(item)">mdi-delete</v-icon>
     </template>
@@ -117,6 +122,7 @@ export default {
       { text: 'ユニットID', value: 'id' },
       { text: 'ユニット名', value: 'unitName' },
       { text: 'ユーザID', value: 'uid' },
+      { text: '進捗', value: 'status', sortable: false },
       { text: 'シャドーパターン', value: 'shadowPattern' },
       { text: 'モデルIDリスト', value: 'modelIds' },
       { text: 'version', value: 'version' },

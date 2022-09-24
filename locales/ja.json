@@ -44,7 +44,8 @@
       "copy": "コピー"
     },
     "list": {
-      "logout": "ログアウト"
+      "logout": "ログアウト",
+      "status": "完了"
     },
     "login": {
       "loginId": "ログインID",

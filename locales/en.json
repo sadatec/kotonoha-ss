@@ -44,7 +44,8 @@
       "copy": "copy"
     },
     "list": {
-      "logout": "Log out"
+      "logout": "Log out",
+      "status": "Completed"
     },
     "login": {
       "loginId": "Login ID",

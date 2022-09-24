@@ -18,7 +18,16 @@
       >
         <v-card-title>
           <v-icon large left color="blue"> mdi-arrow-right </v-icon>
-          <span class="title font-weight-regular">{{ unit.unitName }}</span>
+          <v-col cols="8">
+            <div class="title font-weight-regular">
+              {{ unit.unitName }}
+            </div>
+          </v-col>
+          <v-col cols="3">
+            <div class="title font-weight-regular" align="right">
+              {{ unit.isDone == true ? $t('page.list.status') : '' }}
+            </div>
+          </v-col>
         </v-card-title>
       </v-card>
       <v-card class="my-5" @click="onLogoutCardClick">

@@ -2,16 +2,24 @@
   <v-row justify="center" align="center">
     <v-col cols="12" sm="10" md="10" align="center">
       <div
-        class="text-body-1 text-right"
         v-for="locale in availableLocales"
         :key="locale.code"
+        class="text-body-1 text-right"
       >
         <a @click="() => changeLocale(locale.code)">
           {{ locale.name }}
         </a>
       </div>
-      <div class="text-h3">Shadowing saver</div>
-      <v-card class="mt-16" width="500px" v-if="!isNeedChangePassword">
+      <div class="text-h3">
+        <img
+          src="/favicon.ico"
+          alt="画像"
+          width="80px"
+          style="pointer-events: none"
+        />
+        Shadowing saver
+      </div>
+      <v-card v-if="!isNeedChangePassword" class="mt-16" width="500px">
         <v-card-text>
           <v-text-field
             v-model="loginId"
@@ -41,7 +49,7 @@
         </v-card-actions>
       </v-card>
 
-      <v-card class="mt-16" width="500px" v-if="isNeedChangePassword">
+      <v-card v-if="isNeedChangePassword" class="mt-16" width="500px">
         <v-card-text>
           <div class="mb-5">
             {{ $t('page.login.passwordCaution') }}

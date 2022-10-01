@@ -3,9 +3,9 @@
     <v-col cols="12" sm="10" md="10">
       <script src="recorder.js"></script>
       <div
-        class="text-body-1 text-right"
         v-for="locale in availableLocales"
         :key="locale.code"
+        class="text-body-1 text-right"
       >
         <a @click="() => changeLocale(locale.code)">
           {{ locale.name }}
@@ -83,11 +83,7 @@
             :disabled="isRecording || !isRecorded"
             @click="onClickPlayBtn"
           >
-            {{
-              isPlaying
-                ? this.$t('page.index.stop')
-                : this.$t('page.index.play')
-            }}
+            {{ isPlaying ? $t('page.index.stop') : $t('page.index.play') }}
             <v-icon color="blue">
               {{ isPlaying ? 'mdi-pause' : 'mdi-play' }}
             </v-icon>
@@ -111,7 +107,9 @@
 
           <div>{{ instructionText }}</div>
           <div class="text-h6 mt-2">
-            {{ $t('page.index.title') }}：<span v-html="title"></span> <!--{{ title }} -->
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            {{ $t('page.index.title') }}：<span v-html="title"></span>
+            <!--{{ title }} -->
           </div>
           <div v-if="hint" class="text-body-2">
             <!-- eslint-disable-next-line vue/no-v-html -->

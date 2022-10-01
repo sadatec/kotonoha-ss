@@ -1,5 +1,5 @@
 <template>
-  <v-col align="center">
+  <v-col v-show="false" align="center">
     <v-card class="py-7" outlined color="grey lighten-3">
       <div v-if="!isShowCode" class="mt-6">
         <v-row justify="center">
@@ -25,7 +25,7 @@
         {{ $t('page.refCode.instruction') }}
         <v-card class="mx-16 mt-4" outlined color="#ead6ff">
           <div class="mt-2 text-h4">{{ refCode }}</div>
-          <v-btn class="my-4" @click="onClickCopyBtn">
+          <v-btn id="GetRefCode" class="my-4" @click="onClickCopyBtn">
             {{ $t('page.refCode.copy') }}
             <v-icon>mdi-clipboard-multiple-outline</v-icon>
           </v-btn>
@@ -34,7 +34,6 @@
     </v-card>
   </v-col>
 </template>
-
 <script>
 export default {
   props: {
@@ -44,17 +43,24 @@ export default {
     },
   },
   data: () => ({
-    isShowCode: false,
-    studentId: null,
+    isShowCode: true,
+    studentId: '1',
   }),
   methods: {
     onClickCopyBtn() {
-      const textarea = document.createElement('textarea')
-      textarea.textContent = this.refCode
-      document.body.appendChild(textarea)
-      textarea.select()
+      const existTextArea = document.getElementById('RefCode')
+      if (existTextArea != null) {
+        document.body.removeChild(existTextArea)
+        existTextArea.remove()
+      }
+      const refCodetextarea = document.createElement('textarea')
+      refCodetextarea.textContent = this.refCode
+      refCodetextarea.id = 'RefCode'
+      refCodetextarea.style.display = 'none'
+      document.body.appendChild(refCodetextarea)
+      refCodetextarea.select()
       document.execCommand('copy')
-      document.body.removeChild(textarea)
+      // document.body.removeChild(refCodetextarea)
     },
   },
 }

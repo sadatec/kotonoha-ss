@@ -8,13 +8,15 @@
         <v-col cols="5" align="center">
           <v-row align="baseline">
             <v-text-field
+              v-show="false"
               v-model="refCode"
               class="mr-5"
               :label="$t('page.recordingSearcher.enter')"
               solo
               @keydown.enter="onClickSearchBtn"
             ></v-text-field>
-            <v-btn :disabled="!refCode" @click="onClickSearchBtn">
+            <!-- <v-btn :disabled="!refCode" @click="onClickSearchBtn"> -->
+            <v-btn @click="onClickSearchBtn">
               {{ $t('page.recordingSearcher.search') }}
             </v-btn>
           </v-row>
@@ -84,6 +86,19 @@ export default {
   },
   methods: {
     onClickSearchBtn() {
+      const getRefCode = document.getElementById('GetRefCode')
+      if (!getRefCode) {
+        alert(`${this.$t('page.recordingSearcher.notCompleted')}`)
+        return
+      } else {
+        getRefCode.click()
+      }
+      const refCodeText = document.getElementById('RefCode')
+      if (!refCodeText) {
+        alert(`${this.$t('page.recordingSearcher.noneError')}`)
+        return
+      }
+      this.refCode = refCodeText.textContent
       this.$fire.firestore
         .collection('records')
         .where('refCode', '==', this.refCode)
@@ -100,6 +115,7 @@ export default {
           this.getScorePdf()
         })
     },
+
     async getScorePdf() {
       const storageRef = this.$fire.storage
         .ref()

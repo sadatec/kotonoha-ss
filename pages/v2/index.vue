@@ -337,7 +337,7 @@ export default {
         : ''
       if (!text) return text
       const text2 = toHalfWidth(text)
-      return text2.replace(/[^!".]\n/g, deleteNL)
+      return text2.replace(/[^!?.]\n/g, deleteNL)
       // 全く改行なし
       // return(
       //   Object.assign([], this.currentModel.alignment)

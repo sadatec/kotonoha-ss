@@ -2,13 +2,16 @@
   <v-row justify="center" align="center">
     <v-col cols="12" sm="8" md="8">
       <div
-        class="text-body-1 text-right"
         v-for="locale in availableLocales"
         :key="locale.code"
+        class="text-body-1 text-right"
       >
         <a @click="() => changeLocale(locale.code)">
           {{ locale.name }}
         </a>
+        <v-btn icon @click="onLogoutCardClick">
+          <v-icon>mdi-logout</v-icon>
+        </v-btn>
       </div>
       <v-card
         v-for="unit in units_list"

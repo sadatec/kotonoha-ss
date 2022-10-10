@@ -118,7 +118,7 @@
 
           <div v-if="isScriptShadow">
             <div class="mt-5 text-body-1 text-center text-justify">
-              {{ allScript }}
+              <p style="white-space: pre-wrap" v-text="allScript"></p>
             </div>
             <div class="my-5 text-center text-h5 font-weight-bold">
               {{ script }}
@@ -168,6 +168,18 @@ import RecordingSearcher from '~/components/RecordingSearcher'
 import AgreementDialog from '~/components/AgreementDialog'
 import RefCode from '~/components/RefCode'
 const SCRIPT_BIAS = 0.5
+// 文末ではない箇所の改行文字をスペースに置き換える
+function deleteNL(match) {
+  return match.replace('\n', ' ')
+}
+// 全角文字文字を半角にする
+const toHalfWidth = function (value) {
+  if (!value) return value
+  value = value.replace(/[“”]/g, '"')
+  return String(value).replace(/[！-～]/g, function (all) {
+    return String.fromCharCode(all.charCodeAt(0) - 0xfee0)
+  })
+}
 
 export default {
   components: {
@@ -316,13 +328,23 @@ export default {
     },
     allScript() {
       // すべてのテキストをつなげる
-      return (
-        this.currentModel &&
-        Object.assign([], this.currentModel.alignment)
-          .sort((a, b) => a.timeSec < b.timeSec)
-          .map((alignment) => alignment.text)
-          .join('')
-      )
+      // 文末は改行。それ以外は改行せずにつなげる。
+      const text = this.currentModel
+        ? Object.assign([], this.currentModel.alignment)
+            .sort((a, b) => a.timeSec < b.timeSec)
+            .map((alignment) => alignment.text.trim())
+            .join('\n')
+        : ''
+      if (!text) return text
+      const text2 = toHalfWidth(text)
+      return text2.replace(/[^!".]\n/g, deleteNL)
+      // 全く改行なし
+      // return(
+      //   Object.assign([], this.currentModel.alignment)
+      //     .sort((a, b) => a.timeSec < b.timeSec)
+      //     .map((alignment) => alignment.text)
+      //     .join('')
+      // )
     },
     title() {
       return this.currentModel ? this.currentModel.title : ''

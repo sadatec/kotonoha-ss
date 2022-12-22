@@ -170,13 +170,13 @@ export default {
         this.startDate === null
           ? this.$fireModule.firestore.Timestamp.now()
           : this.$fireModule.firestore.Timestamp.fromDate(
-              new Date(this.startDate)
+              new Date(this.startDate + 'T00:00:00')
             )
       this.endAt =
         this.endDate === null
           ? this.$fireModule.firestore.Timestamp.now()
           : this.$fireModule.firestore.Timestamp.fromDate(
-              new Date(this.endDate)
+              new Date(this.endDate + 'T23:59:59.999')
             )
       this.$fire.firestore
         .collection('records')

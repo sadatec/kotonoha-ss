@@ -600,7 +600,7 @@ export default {
     startRecording() {
       this.chunks = []
       navigator.mediaDevices
-        .getUserMedia({ audio: true })
+        .getUserMedia({ audio: true, video: false })
         .then((stream) => {
           /* eslint no-undef: 0 */
           this.recorder = new MediaRecorder(stream)

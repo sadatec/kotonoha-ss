@@ -5,6 +5,7 @@
     :search="search"
     :multi-sort="true"
     class="elevation-1 my-16"
+    @pagination="currentItems"
   >
     <template #top>
       <v-toolbar flat>
@@ -53,6 +54,15 @@
             ></v-select>
           </v-col>
         </v-row>
+        <v-row>
+          <v-col cols="12" lg="4">
+            <v-text-field
+              v-model="key_userid"
+              label="ユーザID(前方一致検索)"
+              hide-details
+            ></v-text-field>
+          </v-col>
+        </v-row>
       </v-container>
       <v-container>
         <v-text-field
@@ -64,6 +74,9 @@
       </v-container>
       <v-container v-if="units.length >= limit" style="color: red">
         件数リミット以上のデータが存在します。
+      </v-container>
+      <v-container v-if="units.length < limit" style="color: blue">
+        {{ retrievedmessage }}
       </v-container>
     </template>
     <template #[`item.shadowPattern`]="{ item }">
@@ -134,12 +147,14 @@ export default {
     units: [],
     selectedIndex: -1,
     selectedItem: {},
-    limit: 100,
+    limit: 10000,
     limitSelection: [1, 50, 100, 500, 1000, 5000, 10000],
     startDate: new Date().toISOString().substr(0, 10),
     endDate: new Date().toISOString().substr(0, 10),
     startAt: null,
     endAt: null,
+    key_userid: '',
+    retrievedmessage: '',
   }),
   computed: {
     deleteMessage() {
@@ -157,6 +172,9 @@ export default {
     limit: function () {
       this.reloadData()
     },
+    key_userid: function (newVal, oldVal) {
+      this.reloadData()
+    },
     /* eslint-enable object-shorthand */
   },
   mounted() {
@@ -164,25 +182,20 @@ export default {
     this.reloadData()
   },
   methods: {
-    reloadData() {
-      this.startAt =
-        this.startDate === null
-          ? this.$fireModule.firestore.Timestamp.now()
-          : this.$fireModule.firestore.Timestamp.fromDate(
-              new Date(this.startDate)
-            )
-      this.endAt =
-        this.endDate === null
-          ? this.$fireModule.firestore.Timestamp.now()
-          : this.$fireModule.firestore.Timestamp.fromDate(
-              new Date(this.endDate)
-            )
+    currentItems(value) {
+      this.retrievedmessage =
+        String(this.units.length) +
+        '件取得しました。' +
+        String(value.itemsLength) +
+        '件が表示対象になりました。'
+    },
+    queryNoKey() {
       this.$fire.firestore
         .collection('units')
         .orderBy('created_at')
         .startAt(this.startAt)
         .endAt(this.endAt)
-        .limit(this.limit)
+        .limit(Math.min(this.limit, 10000))
         .get()
         .then((snapshot) => {
           this.units = snapshot.docs.map((doc) => {
@@ -190,6 +203,39 @@ export default {
           })
           this.isLoading = false
         })
+    },
+    queryKeyUserId() {
+      this.$fire.firestore
+        .collection('units')
+        .where('uid', '>=', this.key_userid)
+        .where('uid', '<', this.key_userid + '\uF8FF')
+        .limit(Math.min(this.limit, 10000))
+        .get()
+        .then((snapshot) => {
+          this.units = snapshot.docs.map((doc) => {
+            return doc.data()
+          })
+          this.isLoading = false
+        })
+    },
+    reloadData() {
+      this.startAt =
+        this.startDate === null
+          ? this.$fireModule.firestore.Timestamp.now()
+          : this.$fireModule.firestore.Timestamp.fromDate(
+              new Date(this.startDate + 'T00:00:00')
+            )
+      this.endAt =
+        this.endDate === null
+          ? this.$fireModule.firestore.Timestamp.now()
+          : this.$fireModule.firestore.Timestamp.fromDate(
+              new Date(this.endDate + 'T23:59:59.999')
+            )
+      if (this.key_userid === '') {
+        this.queryNoKey()
+      } else {
+        this.queryKeyUserId()
+      }
     },
     openDeleteDialog(item) {
       this.selectedIndex = this.units.indexOf(item)

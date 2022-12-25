@@ -34,14 +34,14 @@
         <v-row>
           <v-col cols="12" lg="4">
             <v-text-field v-model="startDate" label="検索開始日" readonly>
-              <template v-slot:append-outer>
+              <template #append-outer>
                 <date-picker v-model="startDate" />
               </template>
             </v-text-field>
           </v-col>
           <v-col cols="12" lg="4">
             <v-text-field v-model="endDate" label="検索終了日" readonly>
-              <template v-slot:append-outer>
+              <template #append-outer>
                 <date-picker v-model="endDate" />
               </template>
             </v-text-field>
@@ -60,7 +60,16 @@
               v-model="key_userid"
               label="ユーザID(前方一致検索)"
               hide-details
-            ></v-text-field>
+            >
+              <template #append-outer>
+                <v-btn :disabled="false" color="primary" @click="SearchUserId"
+                  >検索</v-btn
+                >
+              </template>
+            </v-text-field>
+          </v-col>
+          <v-col cols="12" lg="6" coffset-lg="6">
+            ユーザIDが指定されているときは日付範囲は無効です
           </v-col>
         </v-row>
       </v-container>
@@ -172,9 +181,6 @@ export default {
     limit: function () {
       this.reloadData()
     },
-    key_userid: function (newVal, oldVal) {
-      this.reloadData()
-    },
     /* eslint-enable object-shorthand */
   },
   mounted() {
@@ -182,6 +188,9 @@ export default {
     this.reloadData()
   },
   methods: {
+    SearchUserId() {
+      this.reloadData()
+    },
     currentItems(value) {
       this.retrievedmessage =
         String(this.units.length) +

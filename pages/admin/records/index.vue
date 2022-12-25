@@ -9,16 +9,17 @@
     show-select
     :footer-props="{ 'items-per-page-options': [10, 50, 100, 300, 500, 1000] }"
     class="elevation-1 my-16"
+    @pagination="currentItems"
   >
     <template #top>
       <v-toolbar flat>
         <v-toolbar-title class="mr-8">録音音声一覧</v-toolbar-title>
         <v-spacer></v-spacer>
         <v-btn
+          :disabled="checked.length === 0"
           color="primary"
           class="mb-2 mr-2"
           @click="downloadChecked"
-          :disabled="checked.length === 0"
         >
           選択済みの{{ checked.length }}件をダウンロードする
         </v-btn>
@@ -37,14 +38,14 @@
         <v-row>
           <v-col cols="12" lg="4">
             <v-text-field v-model="startDate" label="検索開始日" readonly>
-              <template v-slot:append-outer>
+              <template #append-outer>
                 <date-picker v-model="startDate" />
               </template>
             </v-text-field>
           </v-col>
           <v-col cols="12" lg="4">
             <v-text-field v-model="endDate" label="検索終了日" readonly>
-              <template v-slot:append-outer>
+              <template #append-outer>
                 <date-picker v-model="endDate" />
               </template>
             </v-text-field>
@@ -55,6 +56,24 @@
               :items="limitSelection"
               label="件数リミット"
             ></v-select>
+          </v-col>
+        </v-row>
+        <v-row>
+          <v-col cols="12" lg="4">
+            <v-text-field
+              v-model="key_userid"
+              label="ユーザID(前方一致検索)"
+              hide-details
+            >
+              <template #append-outer>
+                <v-btn :disabled="false" color="primary" @click="SearchUserId"
+                  >検索</v-btn
+                >
+              </template>
+            </v-text-field>
+          </v-col>
+          <v-col cols="12" lg="6" coffset-lg="6">
+            ユーザIDが指定されているときは日付範囲は無効です
           </v-col>
         </v-row>
       </v-container>
@@ -68,6 +87,9 @@
       </v-container>
       <v-container v-if="records.length >= limit" style="color: red">
         件数リミット以上のデータが存在します。
+      </v-container>
+      <v-container v-if="records.length < limit" style="color: blue">
+        {{ retrievedmessage }}
       </v-container>
     </template>
 
@@ -126,12 +148,14 @@ export default {
     file_list: [],
     isPlaying: false,
     isLoading: true,
-    limit: 100,
+    limit: 10000,
     limitSelection: [1, 50, 100, 500, 1000, 5000, 10000],
     startDate: new Date().toISOString().substr(0, 10),
     endDate: new Date().toISOString().substr(0, 10),
     startAt: null,
     endAt: null,
+    key_userid: '',
+    retrievedmessage: '',
   }),
   computed: {
     deleteMessage() {
@@ -165,6 +189,45 @@ export default {
     })
   },
   methods: {
+    SearchUserId() {
+      this.reloadData()
+    },
+    currentItems(value) {
+      this.retrievedmessage =
+        String(this.records.length) +
+        '件取得しました。' +
+        String(value.itemsLength) +
+        '件が表示対象になりました。'
+    },
+    queryNoKey() {
+      this.$fire.firestore
+        .collection('records')
+        .orderBy('created_at')
+        .startAt(this.startAt)
+        .endAt(this.endAt)
+        .limit(Math.min(this.limit, 10000))
+        .get()
+        .then((snapshot) => {
+          this.records = snapshot.docs.map((doc) => {
+            return doc.data()
+          })
+          this.isLoading = false
+        })
+    },
+    queryKeyUserId() {
+      this.$fire.firestore
+        .collection('records')
+        .where('uid', '>=', this.key_userid)
+        .where('uid', '<', this.key_userid + '\uF8FF')
+        .limit(Math.min(this.limit, 10000))
+        .get()
+        .then((snapshot) => {
+          this.records = snapshot.docs.map((doc) => {
+            return doc.data()
+          })
+          this.isLoading = false
+        })
+    },
     reloadData() {
       this.startAt =
         this.startDate === null
@@ -178,19 +241,11 @@ export default {
           : this.$fireModule.firestore.Timestamp.fromDate(
               new Date(this.endDate + 'T23:59:59.999')
             )
-      this.$fire.firestore
-        .collection('records')
-        .orderBy('created_at')
-        .startAt(this.startAt)
-        .endAt(this.endAt)
-        .limit(this.limit)
-        .get()
-        .then((snapshot) => {
-          this.records = snapshot.docs.map((doc) => {
-            return doc.data()
-          })
-          this.isLoading = false
-        })
+      if (this.key_userid === '') {
+        this.queryNoKey()
+      } else {
+        this.queryKeyUserId()
+      }
     },
     openDeleteDialog(item) {
       this.selectedIndex = this.records.indexOf(item)

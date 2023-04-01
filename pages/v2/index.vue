@@ -169,8 +169,24 @@ import AgreementDialog from '~/components/AgreementDialog'
 import RefCode from '~/components/RefCode'
 const SCRIPT_BIAS = 0.5
 // 文末ではない箇所の改行文字をスペースに置き換える
-function deleteNL(match) {
-  return match.replace('\n', ' ')
+// function deleteNL(match) {
+//   return match.replace('\n', ' ')
+// }
+// 文末のnew lineのタグを検出し、一個の改行で置き換える。
+function addSingleNL(match) {
+  return match.replace(/<NL> ?/, '\n')
+}
+// 改行タグ<NL>を削除する
+function deleteNEWLINE(match) {
+  return match.replace('<NL>', '')
+}
+// 文末のnew paragraphのタグを検出し、二重改行で置き換える。
+function addDblNL(match) {
+  return match.replace(/<NP> ?/, '\n\n')
+}
+// 新規段落タグ<NP>を削除する
+function deleteNEWPARA(match) {
+  return match.replace('<NP>', '')
 }
 // 全角文字文字を半角にする
 const toHalfWidth = function (value) {
@@ -328,16 +344,29 @@ export default {
     },
     allScript() {
       // すべてのテキストをつなげる
-      // 文末は改行。それ以外は改行せずにつなげる。
+      // <NL>タグ（改行）を検出し、一改行で置き換える。
+      // <NP>タグ（新規段落）を検出し、二重改行で置き換える。
       const text = this.currentModel
         ? Object.assign([], this.currentModel.alignment)
             .sort((a, b) => a.timeSec < b.timeSec)
             .map((alignment) => alignment.text.trim())
-            .join('\n')
+            .join(' ')
         : ''
       if (!text) return text
       const text2 = toHalfWidth(text)
-      return text2.replace(/[^!?.]\n/g, deleteNL)
+      return text2.replace(/<NP> ?/g, addDblNL).replace(/<NL> ?/g, addSingleNL)
+
+      // 文末は改行。それ以外は改行せずにつなげる。
+      // const text = this.currentModel
+      //   ? Object.assign([], this.currentModel.alignment)
+      //       .sort((a, b) => a.timeSec < b.timeSec)
+      //       .map((alignment) => alignment.text.trim())
+      //       .join('\n')
+      //   : ''
+      // if (!text) return text
+      // const text2 = toHalfWidth(text)
+      // return text2.replace(/[^!?.]\n/g, deleteNL)
+
       // 全く改行なし
       // return(
       //   Object.assign([], this.currentModel.alignment)
@@ -438,7 +467,9 @@ export default {
               alignment.timeSec <=
               this.modelPlayer.getCurrentTime() + SCRIPT_BIAS
           )
-          .reduce((a, b) => (a.timeSec > b.timeSec ? a : b)).text
+          .reduce((a, b) => (a.timeSec > b.timeSec ? a : b))
+          .text.replace(/<NP>/g, deleteNEWPARA)
+          .replace(/<NL>/g, deleteNEWLINE)
       }
     })
     this.shadowPlayer.on('finish', () => {

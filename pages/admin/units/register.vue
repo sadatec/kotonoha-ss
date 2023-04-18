@@ -42,7 +42,7 @@
       >
         <template #top>
           <v-toolbar flat>
-            <v-toolbar-title>登録する提示音声一覧</v-toolbar-title>
+            <v-toolbar-title>登録するユニット一覧</v-toolbar-title>
             <v-spacer></v-spacer>
             <v-text-field
               v-model="search"
@@ -60,11 +60,11 @@
 <script>
 import CsvFileLoader from '~/components/CsvFileLoader'
 export default {
-  layout: 'admin',
-  middleware: 'redirector',
   components: {
     CsvFileLoader,
   },
+  layout: 'admin',
+  middleware: 'redirector',
   data() {
     return {
       isRegistering: false,

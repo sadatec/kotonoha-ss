@@ -36,7 +36,9 @@
       "getIdError": "提示音声ID%{Id}の取得に失敗しました。管理者にご連絡をお願いします。",
       "downloadError": "提示音声%{key}のダウンロードに失敗しました。管理者にご連絡をお願いします。",
       "getUserError": "ユーザ情報の取得に失敗しました。管理者にご連絡をお願いします。",
-      "gotoTop": "課題リストに戻る"
+      "gotoTop": "課題リストに戻る",
+      "playbackRate": "再生速度",
+      "playbackRateSliderTitle": "再生速度調整"
     },
     "refCode": {
       "enter": "確定",

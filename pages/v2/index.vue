@@ -68,43 +68,67 @@
           <v-icon v-if="isUploading">mdi-cloud-upload</v-icon>
         </v-card-title>
         <v-card-text class="mt-5">
-          <v-btn
-            :disabled="isLoading || isPlaying || !canRecord || unit.isDone"
-            :loading="isLoading"
-            @click="onClickRecordBtn"
-          >
-            {{ recordButtonTitle }}
-            <v-icon color="red">
-              {{ recordIcon }}
-            </v-icon>
-          </v-btn>
-          <v-btn
-            v-if="isAbleRepeat"
-            :disabled="isRecording || !isRecorded"
-            @click="onClickPlayBtn"
-          >
-            {{ isPlaying ? $t('page.index.stop') : $t('page.index.play') }}
-            <v-icon color="blue">
-              {{ isPlaying ? 'mdi-pause' : 'mdi-play' }}
-            </v-icon>
-          </v-btn>
-          <!-- <v-btn
-            v-if="isAbleRepeat"
-            :disabled="isRecording || isPlaying || !isRecorded"
-            @click="startRecording"
-          >
-            録音しなおす <v-icon color="blue">mdi-reload</v-icon>
-          </v-btn> -->
-          <v-btn
-            :disabled="isRecording || isPlaying || !isRecorded || isUploading"
-            @click="onClickNextBtn"
-          >
-            {{ nextButtonTitle }}
-          </v-btn>
-          <span class="text-body-1" style="float: right">
-            {{ progressText }}
-          </span>
-
+          <v-container>
+            <v-btn
+              :disabled="isLoading || isPlaying || !canRecord || unit.isDone"
+              :loading="isLoading"
+              @click="onClickRecordBtn"
+            >
+              {{ recordButtonTitle }}
+              <v-icon color="red">
+                {{ recordIcon }}
+              </v-icon>
+            </v-btn>
+            <v-btn
+              v-if="isAbleRepeat"
+              :disabled="isRecording || !isRecorded"
+              @click="onClickPlayBtn"
+            >
+              {{ isPlaying ? $t('page.index.stop') : $t('page.index.play') }}
+              <v-icon color="blue">
+                {{ isPlaying ? 'mdi-pause' : 'mdi-play' }}
+              </v-icon>
+            </v-btn>
+            <!-- <v-btn
+              v-if="isAbleRepeat"
+              :disabled="isRecording || isPlaying || !isRecorded"
+              @click="startRecording"
+            >
+              録音しなおす <v-icon color="blue">mdi-reload</v-icon>
+            </v-btn> -->
+            <v-btn
+              :disabled="isRecording || isPlaying || !isRecorded || isUploading"
+              @click="onClickNextBtn"
+            >
+              {{ nextButtonTitle }}
+            </v-btn>
+            <v-btn id="speedcontrol-popup">
+              {{ $t('page.index.playbackRate') }} x{{ PlaySpeed }}
+            </v-btn>
+            <v-menu activator="#speedcontrol-popup">
+              <v-list>
+                <v-list-item>
+                  <a>{{ $t('page.index.playbackRateSliderTitle') }}</a>
+                </v-list-item>
+                <v-list-item>
+                  <v-slider
+                    v-model="PlaySpeed"
+                    thumb-label
+                    :min="slidermin"
+                    :step="sliderstep"
+                    :max="slidermax"
+                    class="speedslider"
+                    density="comfortable"
+                    @end="OnSliderReleased"
+                  >
+                  </v-slider>
+                </v-list-item>
+              </v-list>
+            </v-menu>
+            <span class="text-body-1" style="float: right">
+              {{ progressText }}
+            </span>
+          </v-container>
           <div>{{ instructionText }}</div>
           <div class="text-h6 mt-2">
             <!-- eslint-disable-next-line vue/no-v-html -->
@@ -230,6 +254,10 @@ export default {
     refCode: null,
     script: '',
     chunks: [],
+    PlaySpeed: 1.0,
+    slidermin: 0.5,
+    slidermax: 2.0,
+    sliderstep: 0.05,
   }),
   computed: {
     availableLocales() {
@@ -658,6 +686,7 @@ export default {
             this.isRecording = false
           })
           this.recorder.start()
+          this.modelPlayer.setPlaybackRate(this.PlaySpeed)
           this.modelPlayer.play()
           this.shadowPlayer.empty()
           this.isRecording = true
@@ -735,6 +764,14 @@ export default {
     gotoListPage() {
       this.$router.push('/list')
     },
+    OnSliderReleased(value) {
+      this.modelPlayer.setPlaybackRate(value)
+    },
   },
 }
 </script>
+<style scoped>
+.speedslider {
+  width: 400px;
+}
+</style>

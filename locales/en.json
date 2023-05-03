@@ -36,7 +36,9 @@
       "getIdError": "Failed to get the recorded audio ID: %{Id}. Please contact the administrator.",
       "downloadError": "Failed to download the recorded audio %{key}. Please contact the administrator.",
       "getUserError": "Failed to get the user information. Please contact the administrator.",
-      "gotoTop": "Go to task list"
+      "gotoTop": "Go to task list",
+      "playbackRate": "PlaybackRate",
+      "playbackRateSliderTitle": "Playback Rate Adjustment"
     },
     "refCode": {
       "enter": "go",

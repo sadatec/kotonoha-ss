@@ -67,6 +67,23 @@
           {{ $t('page.index.titleLine') }}
           <v-icon v-if="isUploading">mdi-cloud-upload</v-icon>
         </v-card-title>
+        <!-- 完了したときは、このユニットのモデル音声を再生する機能をつける -->
+        <!--
+        <v-card-text v-if="unit.isDone" class="mt-5">
+          <v-select
+            id="titleSelect"
+            v-model="selectedModel"
+            :items="titles"
+            item-text="title"
+            label="提示音声を選択"
+            hide-details
+            return-object
+          ></v-select>
+          値：{{ selectedModel }}
+          <RefCode v-if="isShowingRefCode || unit.isDone" :ref-code="refCode" />
+        </v-card-text>
+        <v-card-text v-else class="mt-5">
+        -->
         <v-card-text class="mt-5">
           <v-container>
             <v-btn
@@ -118,7 +135,7 @@
                     :step="sliderstep"
                     :max="slidermax"
                     class="speedslider"
-                    density="comfortable"
+                    dense
                     @end="OnSliderReleased"
                   >
                   </v-slider>
@@ -258,6 +275,8 @@ export default {
     slidermin: 0.5,
     slidermax: 2.0,
     sliderstep: 0.05,
+    selectedModel: null,
+    titles: [],
   }),
   computed: {
     availableLocales() {
@@ -513,6 +532,10 @@ export default {
           this.$refs.agreementDialog.checkAgreed(this.uid)
           await this.setRefCode()
         }
+        //  TODO TODO ローディングしない
+        // if (!this.unit.isDone) {
+        //  this.loadModelAudio()
+        // }
         this.loadModelAudio()
       } catch (e) {
         alert(e)
@@ -577,7 +600,16 @@ export default {
         if (modelSnaps.docs.length === 0) {
           throw new Error(this.$t('page.index.getIdError', { Id: modelId }))
         }
+        const idxofstr = modelSnaps.docs[0].data().title.indexOf('<div')
         this.models.push(modelSnaps.docs[0].data())
+        const trimTitle =
+          idxofstr === -1
+            ? modelSnaps.docs[0].data().title
+            : modelSnaps.docs[0].data().title.substr(0, idxofstr).trim()
+        this.titles.push({
+          title: trimTitle,
+          model: modelSnaps.docs[0].data(),
+        })
       }
     },
     async loadModelAudio() {

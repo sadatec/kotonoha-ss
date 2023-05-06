@@ -2,6 +2,7 @@
   "page": {
     "index": {
       "titleLine": "シャドーイング音声をサーバーに自動保存します。",
+      "canscriptshadowing": "ユニット完了後は、スクリプトシャドーイングができます。",
       "step": "ステップ",
       "assignment": "課題",
       "demo": "デモモード",

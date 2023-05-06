@@ -2,6 +2,7 @@
   "page": {
     "index": {
       "titleLine": "Your shadowings will be automatically saved in cloud machines.",
+      "canscriptshadowing": "You can do script shadowing after completion",
       "step": "step",
       "assignment": "in task",
       "demo": "demo mode",

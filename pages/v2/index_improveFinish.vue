@@ -77,9 +77,68 @@
             label="提示音声を選択"
             hide-details
             return-object
+            @change="OntitleSelect"
           ></v-select>
-          値：{{ selectedModel }}
           <RefCode v-if="isShowingRefCode || unit.isDone" :ref-code="refCode" />
+          <v-container v-if="unit.isDone && isModelSelectedWhenFinishd">
+            <v-btn
+              id="btn-playback-finished"
+              @click="onClickPlaybackFinishedBtn"
+            >
+              {{
+                isPlayingFinished
+                  ? $t('page.index.stop')
+                  : $t('page.index.play')
+              }}
+              <v-icon color="blue">
+                {{ isPlayingFinished ? 'mdi-pause' : 'mdi-play' }}
+              </v-icon>
+            </v-btn>
+            <v-btn id="speedcontrol-popup-finished">
+              {{ $t('page.index.playbackRate') }} x{{ PlaySpeed }}
+            </v-btn>
+            <v-menu activator="#speedcontrol-popup-finished">
+              <v-list>
+                <v-list-item>
+                  <a>{{ $t('page.index.playbackRateSliderTitle') }}</a>
+                </v-list-item>
+                <v-list-item>
+                  <v-slider
+                    v-model="PlaySpeed"
+                    thumb-label
+                    :min="slidermin"
+                    :step="sliderstep"
+                    :max="slidermax"
+                    class="speedslider"
+                    dense
+                    @end="OnSliderReleasedFinished"
+                  >
+                  </v-slider>
+                </v-list-item>
+              </v-list>
+            </v-menu>
+            <!-- <div>{{ スクリプトシャドーイングができます }}</div> -->
+            <div>スクリプトシャドーイングができます</div>
+            <div class="text-h6 mt-2">
+              <!-- eslint-disable-next-line vue/no-v-html -->
+              {{ $t('page.index.title') }}：<span v-html="title"></span>
+              <!--{{ title }} -->
+            </div>
+            <div v-if="hint" class="text-body-2">
+              <!-- eslint-disable-next-line vue/no-v-html -->
+              {{ $t('page.index.hint') }}<span v-html="hint"></span>
+            </div>
+
+            <div v-if="isScriptShadowFinished">
+              <div class="mt-5 text-body-1 text-center text-justify">
+                <p style="white-space: pre-wrap" v-text="allScript"></p>
+              </div>
+              <div class="my-5 text-center text-h5 font-weight-bold">
+                {{ script }}
+              </div>
+            </div>
+          </v-container>
+          <vue-wave-surfer ref="finished_model_wave"></vue-wave-surfer>
         </v-card-text>
         <v-card-text v-else class="mt-5">
           <v-container>
@@ -256,6 +315,7 @@ export default {
     unit: {},
     models: [],
     blob_url: null,
+    audio_url: null,
     audio_context: null,
     recorder: null,
     isLoading: true,
@@ -273,6 +333,8 @@ export default {
     slidermax: 2.0,
     sliderstep: 0.05,
     selectedModel: null,
+    isModelSelectedWhenFinishd: false,
+    isPlayingFinished: false,
     titles: [],
   }),
   computed: {
@@ -301,12 +363,24 @@ export default {
           this.unit.shadowStage - 1
         ]
       )
+      /*
+      return this.unit.isDone
+        ? 'ss'
+        : this.unit.shadowPattern &&
+            this.unit.shadowPattern[this.unit.unitStage - 1] &&
+            this.unit.shadowPattern[this.unit.unitStage - 1].split(',')[
+              this.unit.shadowStage - 1
+            ]
+      */
     },
     ...mapState({
       authUser: (state) => state.authUser,
     }),
     modelPlayer() {
       return this.$refs.model_wave.waveSurfer
+    },
+    modelPlayerFinished() {
+      return this.$refs.finished_model_wave.waveSurfer
     },
     shadowPlayer() {
       return this.$refs.shadow_wave.waveSurfer
@@ -345,6 +419,9 @@ export default {
     },
     isDemoMode() {
       return this.$route.query.demo === 'true'
+    },
+    isScriptShadowFinished() {
+      return this.unit.isDone
     },
     recordButtonTitle() {
       if (this.isAbleRepeat && this.isRecording) {
@@ -541,6 +618,32 @@ export default {
     }
   },
   methods: {
+    attachPlayerFinishedEvents() {
+      this.modelPlayerFinished.on('ready', () => {
+        this.isLoading = false
+        this.isPlayingFinished = false
+      })
+      this.modelPlayerFinished.on('finish', () => {
+        this.script = ''
+        this.modelPlayerFinished.seekTo(0)
+        this.isPlayingFinished = false
+      })
+      this.modelPlayerFinished.on('audioprocess', () => {
+        if (this.modelPlayerFinished.isPlaying()) {
+          // alignmentのtimeSecがcurrentTimeより小さいものにフィルター、
+          // フィルター後の配列の中で最大のtimeSecを持つalignmentのtextを表示する
+          this.script = this.currentModel.alignment
+            .filter(
+              (alignment) =>
+                alignment.timeSec <=
+                this.modelPlayerFinished.getCurrentTime() + SCRIPT_BIAS
+            )
+            .reduce((a, b) => (a.timeSec > b.timeSec ? a : b))
+            .text.replace(/<NP>/g, deleteNEWPARA)
+            .replace(/<NL>/g, deleteNEWLINE)
+        }
+      })
+    },
     async changeLocale(locale) {
       await this.$i18n.setLocale(locale)
     },
@@ -585,6 +688,7 @@ export default {
     },
     async setModels() {
       this.models = []
+      let index = 0
       for (const modelId of this.unit.modelIds[this.unit.unitStage - 1].split(
         ','
       )) {
@@ -603,8 +707,10 @@ export default {
             : modelSnaps.docs[0].data().title.substr(0, idxofstr).trim()
         this.titles.push({
           title: trimTitle,
+          idx: index,
           model: modelSnaps.docs[0].data(),
         })
+        index += 1
       }
     },
     async loadModelAudio() {
@@ -619,6 +725,20 @@ export default {
         alert(
           `${this.$t('page.index.downloadError', {
             key: this.currentModel.file_key,
+          })}`
+        )
+      }
+    },
+    async loadModelAudioFinished(fileKey) {
+      this.isLoading = true
+      const storageRef = this.$fire.storage.ref().child(fileKey)
+      try {
+        this.audio_url = await storageRef.getDownloadURL()
+        this.modelPlayerFinished.load(this.audio_url)
+      } catch (e) {
+        alert(
+          `${this.$t('page.index.downloadError', {
+            key: fileKey,
           })}`
         )
       }
@@ -741,6 +861,17 @@ export default {
         this.isRecording = true
       }
     },
+    onClickPlaybackFinishedBtn() {
+      if (this.isPlayingFinished) {
+        this.modelPlayerFinished.pause()
+        this.isPlayingFinished = false
+        this.script = ''
+      } else {
+        this.modelPlayerFinished.setPlaybackRate(this.PlaySpeed)
+        this.modelPlayerFinished.play()
+        this.isPlayingFinished = true
+      }
+    },
     onClickPlayBtn() {
       if (this.isPlaying) {
         this.shadowPlayer.pause()
@@ -793,6 +924,26 @@ export default {
     },
     OnSliderReleased(value) {
       this.modelPlayer.setPlaybackRate(value)
+    },
+    OnSliderReleasedFinished(value) {
+      this.modelPlayerFinished.setPlaybackRate(value)
+    },
+    OntitleSelect(value) {
+      this.shadowPlayer.un('finish')
+      try {
+        this.modelPlayerFinished.unAll()
+        this.attachPlayerFinishedEvents()
+      } catch (e) {
+        alert(e)
+      }
+      this.unit.modelIndex = this.selectedModel.idx
+      this.isModelSelectedWhenFinishd = true
+      try {
+        this.loadModelAudioFinished(this.selectedModel.model.file_key)
+      } catch (e) {
+        alert(e)
+      }
+      return this.selectedModel.title
     },
   },
 }

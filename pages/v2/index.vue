@@ -80,24 +80,24 @@
             @change="OntitleSelect"
           ></v-select>
           <RefCode v-if="isShowingRefCode || unit.isDone" :ref-code="refCode" />
-          <v-container v-if="unit.isDone && isModelSelectedWhenFinishd">
+          <v-container v-if="unit.isDone && isModelSelectedBonus">
             <v-btn
-              id="btn-playback-finished"
-              @click="onClickPlaybackFinishedBtn"
+              id="btn-playback-bonus"
+              @click="onClickPlaybackBonusBtn"
             >
               {{
-                isPlayingFinished
+                isPlayingBonus
                   ? $t('page.index.stop')
                   : $t('page.index.play')
               }}
               <v-icon color="blue">
-                {{ isPlayingFinished ? 'mdi-pause' : 'mdi-play' }}
+                {{ isPlayingBonus ? 'mdi-pause' : 'mdi-play' }}
               </v-icon>
             </v-btn>
-            <v-btn id="speedcontrol-popup-finished">
+            <v-btn id="speedcontrol-popup-bonus">
               {{ $t('page.index.playbackRate') }} x{{ PlaySpeed }}
             </v-btn>
-            <v-menu activator="#speedcontrol-popup-finished">
+            <v-menu activator="#speedcontrol-popup-bonus">
               <v-list>
                 <v-list-item>
                   <a>{{ $t('page.index.playbackRateSliderTitle') }}</a>
@@ -111,7 +111,7 @@
                     :max="slidermax"
                     class="speedslider"
                     dense
-                    @end="OnSliderReleasedFinished"
+                    @end="OnSliderReleasedBonus"
                   >
                   </v-slider>
                 </v-list-item>
@@ -129,7 +129,7 @@
               {{ $t('page.index.hint') }}<span v-html="hint"></span>
             </div>
 
-            <div v-if="isScriptShadowFinished">
+            <div v-if="isBonusStage">
               <div class="mt-5 text-body-1 text-center text-justify">
                 <p style="white-space: pre-wrap" v-text="allScript"></p>
               </div>
@@ -138,7 +138,7 @@
               </div>
             </div>
           </v-container>
-          <vue-wave-surfer ref="finished_model_wave"></vue-wave-surfer>
+          <vue-wave-surfer ref="bonus_model_wave"></vue-wave-surfer>
         </v-card-text>
         <v-card-text v-else class="mt-5">
           <v-container>
@@ -333,8 +333,8 @@ export default {
     slidermax: 2.0,
     sliderstep: 0.05,
     selectedModel: null,
-    isModelSelectedWhenFinishd: false,
-    isPlayingFinished: false,
+    isModelSelectedBonus: false,
+    isPlayingBonus: false,
     titles: [],
   }),
   computed: {
@@ -353,7 +353,11 @@ export default {
       )
     },
     currentModel() {
-      return this.models[this.unit.modelIndex]
+      if (this.isBonusStage) {
+        return this.selectedModel.model
+      } else {
+        return this.models[this.unit.modelIndex]
+      }
     },
     currentShadowPattern() {
       return (
@@ -379,8 +383,8 @@ export default {
     modelPlayer() {
       return this.$refs.model_wave.waveSurfer
     },
-    modelPlayerFinished() {
-      return this.$refs.finished_model_wave.waveSurfer
+    modelPlayerBonus() {
+      return this.$refs.bonus_model_wave.waveSurfer
     },
     shadowPlayer() {
       return this.$refs.shadow_wave.waveSurfer
@@ -420,7 +424,7 @@ export default {
     isDemoMode() {
       return this.$route.query.demo === 'true'
     },
-    isScriptShadowFinished() {
+    isBonusStage() {
       return this.unit.isDone
     },
     recordButtonTitle() {
@@ -618,25 +622,25 @@ export default {
     }
   },
   methods: {
-    attachPlayerFinishedEvents() {
-      this.modelPlayerFinished.on('ready', () => {
+    attachPlayerBonusEvents() {
+      this.modelPlayerBonus.on('ready', () => {
         this.isLoading = false
-        this.isPlayingFinished = false
+        this.isPlayingBonus = false
       })
-      this.modelPlayerFinished.on('finish', () => {
+      this.modelPlayerBonus.on('finish', () => {
         this.script = ''
-        this.modelPlayerFinished.seekTo(0)
-        this.isPlayingFinished = false
+        this.modelPlayerBonus.seekTo(0)
+        this.isPlayingBonus = false
       })
-      this.modelPlayerFinished.on('audioprocess', () => {
-        if (this.modelPlayerFinished.isPlaying()) {
+      this.modelPlayerBonus.on('audioprocess', () => {
+        if (this.modelPlayerBonus.isPlaying()) {
           // alignmentのtimeSecがcurrentTimeより小さいものにフィルター、
           // フィルター後の配列の中で最大のtimeSecを持つalignmentのtextを表示する
           this.script = this.currentModel.alignment
             .filter(
               (alignment) =>
                 alignment.timeSec <=
-                this.modelPlayerFinished.getCurrentTime() + SCRIPT_BIAS
+                this.modelPlayerBonus.getCurrentTime() + SCRIPT_BIAS
             )
             .reduce((a, b) => (a.timeSec > b.timeSec ? a : b))
             .text.replace(/<NP>/g, deleteNEWPARA)
@@ -687,6 +691,7 @@ export default {
       }
     },
     async setModels() {
+      this.titles = []
       this.models = []
       let index = 0
       for (const modelId of this.unit.modelIds[this.unit.unitStage - 1].split(
@@ -699,19 +704,35 @@ export default {
         if (modelSnaps.docs.length === 0) {
           throw new Error(this.$t('page.index.getIdError', { Id: modelId }))
         }
-        const idxofstr = modelSnaps.docs[0].data().title.indexOf('<div')
         this.models.push(modelSnaps.docs[0].data())
-        const trimTitle =
-          idxofstr === -1
-            ? modelSnaps.docs[0].data().title
-            : modelSnaps.docs[0].data().title.substr(0, idxofstr).trim()
-        this.titles.push({
-          title: trimTitle,
-          idx: index,
-          model: modelSnaps.docs[0].data(),
-        })
-        index += 1
       }
+      for (const modelIndices of this.unit.modelIds) {
+        for (const modelId of modelIndices.split(',')) {
+          console.log(modelId)
+          const modelSnaps = await this.$fire.firestore
+            .collection('models')
+            .where('id', '==', modelId)
+            .get()
+          if (modelSnaps.docs.length === 0) {
+            throw new Error(this.$t('page.index.getIdError', { Id: modelId }))
+          }
+          const idxofstr = modelSnaps.docs[0].data().title.indexOf('<div')
+          const trimTitle =
+            idxofstr === -1
+              ? modelSnaps.docs[0].data().title
+              : modelSnaps.docs[0].data().title.substr(0, idxofstr).trim()
+          console.log(modelSnaps.docs[0].data().title)
+          console.log(trimTitle)
+          console.log(index)
+          this.titles.push({
+            title: trimTitle,
+            idx: index,
+            model: modelSnaps.docs[0].data(),
+          })
+          index += 1
+        }
+      }
+      console.log(this.titles)
     },
     async loadModelAudio() {
       this.isLoading = true
@@ -729,12 +750,12 @@ export default {
         )
       }
     },
-    async loadModelAudioFinished(fileKey) {
+    async loadModelAudioBonus(fileKey) {
       this.isLoading = true
       const storageRef = this.$fire.storage.ref().child(fileKey)
       try {
         this.audio_url = await storageRef.getDownloadURL()
-        this.modelPlayerFinished.load(this.audio_url)
+        this.modelPlayerBonus.load(this.audio_url)
       } catch (e) {
         alert(
           `${this.$t('page.index.downloadError', {
@@ -861,15 +882,15 @@ export default {
         this.isRecording = true
       }
     },
-    onClickPlaybackFinishedBtn() {
-      if (this.isPlayingFinished) {
-        this.modelPlayerFinished.pause()
-        this.isPlayingFinished = false
+    onClickPlaybackBonusBtn() {
+      if (this.isPlayingBonus) {
+        this.modelPlayerBonus.pause()
+        this.isPlayingBonus = false
         this.script = ''
       } else {
-        this.modelPlayerFinished.setPlaybackRate(this.PlaySpeed)
-        this.modelPlayerFinished.play()
-        this.isPlayingFinished = true
+        this.modelPlayerBonus.setPlaybackRate(this.PlaySpeed)
+        this.modelPlayerBonus.play()
+        this.isPlayingBonus = true
       }
     },
     onClickPlayBtn() {
@@ -925,21 +946,20 @@ export default {
     OnSliderReleased(value) {
       this.modelPlayer.setPlaybackRate(value)
     },
-    OnSliderReleasedFinished(value) {
-      this.modelPlayerFinished.setPlaybackRate(value)
+    OnSliderReleasedBonus(value) {
+      this.modelPlayerBonus.setPlaybackRate(value)
     },
     OntitleSelect(value) {
       this.shadowPlayer.un('finish')
       try {
-        this.modelPlayerFinished.unAll()
-        this.attachPlayerFinishedEvents()
+        this.modelPlayerBonus.unAll()
+        this.attachPlayerBonusEvents()
       } catch (e) {
         alert(e)
       }
-      this.unit.modelIndex = this.selectedModel.idx
-      this.isModelSelectedWhenFinishd = true
+      this.isModelSelectedBonus = true
       try {
-        this.loadModelAudioFinished(this.selectedModel.model.file_key)
+        this.loadModelAudioBonus(this.selectedModel.model.file_key)
       } catch (e) {
         alert(e)
       }

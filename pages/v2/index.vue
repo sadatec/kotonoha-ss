@@ -16,14 +16,14 @@
       </div>
 
       <div class="text-h4">
-        Shadowing Saver Ver2.0
+        KOTONOHA Shadowing Saver Version 0.1
         <span class="text-h6">{{ $t('page.index.lastUpdate') }}</span>
         <span v-if="isDemoMode" class="text-h6">
           <v-icon>mdi-upload-off</v-icon>{{ $t('page.index.demo') }}
         </span>
       </div>
 
-      <v-card v-if="$route.query.debug" class="mb-5" outlined>
+      <v-card v-if="$route.query.debug" class="mb-6" outlined>
         <v-card-title style="background: #8f76d6; color: white">
           <v-icon>mdi-bug</v-icon>
           デバッグモード
@@ -64,7 +64,11 @@
 
       <v-card outlined>
         <v-card-title style="background: #8f76d6; color: white">
-          {{ $t('page.index.titleLine') }}
+          {{
+            isBonusStage
+              ? $t('page.index.titleLineReview')
+              : $t('page.index.titleLine')
+          }}
           <v-icon v-if="isUploading">mdi-cloud-upload</v-icon>
         </v-card-title>
         <v-card-text v-if="unit.isDone" class="mt-5">
@@ -74,21 +78,16 @@
             v-model="selectedModel"
             :items="titles"
             item-text="title"
-            label="提示音声を選択"
+            :label="selectAudio"
             hide-details
             return-object
             @change="OntitleSelect"
           ></v-select>
           <RefCode v-if="isShowingRefCode || unit.isDone" :ref-code="refCode" />
           <v-container v-if="unit.isDone && isModelSelectedBonus">
-            <v-btn
-              id="btn-playback-bonus"
-              @click="onClickPlaybackBonusBtn"
-            >
+            <v-btn id="btn-playback-bonus" @click="onClickPlaybackBonusBtn">
               {{
-                isPlayingBonus
-                  ? $t('page.index.stop')
-                  : $t('page.index.play')
+                isPlayingBonus ? $t('page.index.stop') : $t('page.index.play')
               }}
               <v-icon color="blue">
                 {{ isPlayingBonus ? 'mdi-pause' : 'mdi-play' }}
@@ -117,8 +116,6 @@
                 </v-list-item>
               </v-list>
             </v-menu>
-            <!-- <div>{{ スクリプトシャドーイングができます }}</div> -->
-            <div>スクリプトシャドーイングができます</div>
             <div class="text-h6 mt-2">
               <!-- eslint-disable-next-line vue/no-v-html -->
               {{ $t('page.index.title') }}：<span v-html="title"></span>
@@ -251,7 +248,11 @@
           <RefCode v-if="isShowingRefCode || unit.isDone" :ref-code="refCode" />
         </v-card-text>
       </v-card>
-      <About class="my-5" version="2.0" />
+      <About
+        class="my-5"
+        version="0.1"
+        linktermofuse="https://www.kotonohaproject.net/termofuse"
+      />
       <RecordingSearcher v-if="!isDemoMode" class="my-5" />
     </v-col>
     <AgreementDialog v-if="!isDemoMode" ref="agreementDialog" uid="uid" />
@@ -559,6 +560,9 @@ export default {
         default:
           return null
       }
+    },
+    selectAudio() {
+      return this.$t('page.index.selectAudio')
     },
   },
   watch: {

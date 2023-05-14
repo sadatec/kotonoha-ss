@@ -1,8 +1,8 @@
 {
   "page": {
     "index": {
-      "titleLine": "Your shadowings will be automatically saved in cloud machines.",
-      "canscriptshadowing": "You can do script shadowing after completion",
+      "titleLine": "You can practice shadowing. Your shadowings will be automatically saved to the cloud.",
+      "titleLineReview": "You can review script shadowing. Your shadowings will not be saved.",
       "step": "step",
       "assignment": "in task",
       "demo": "demo mode",
@@ -15,7 +15,7 @@
       "instrRS0": "Both the script and the audio will not be presented. Talk by yourself. If you make any mistakes while recording, you have to try again.",
       "instrRSS0": "Shadow while viewing the script with no audio presented. If you make any mistakes while recording, you have to try again.",
       "browserError": "This browser does not support the recording function!",
-      "lastUpdate": "（Last Update：01/Oct/2022）",
+      "lastUpdate": "（Last Update：14/May/2023）",
       "title": "Title",
       "toNextRecording": "proceed to next",
       "intro1": "Aren't you using the built-in speaker to listen to the model audio?",
@@ -39,7 +39,8 @@
       "getUserError": "Failed to get the user information. Please contact the administrator.",
       "gotoTop": "Go to task list",
       "playbackRate": "PlaybackRate",
-      "playbackRateSliderTitle": "Playback Rate Adjustment"
+      "playbackRateSliderTitle": "Playback Rate Adjustment",
+      "selectAudio": "Select audio"
     },
     "refCode": {
       "enter": "go",
@@ -64,21 +65,28 @@
       "missError": "login ID or password is wrong."
     },
     "about": {
-      "line1": "This Shadowing Saver is now in operation as ver %{version}.",
-      "line2": "If you have any questions, please contact us at info[at]premium-english.biz. We may update the system as requested.",
-      "line3": "Requirements for your recording environment",
-      "line4": "Please record in a quiet room. Your recordings will be analyzed automatically. If your recordings are made with some noise, the accuracy of the analysis may be reduced.",
-      "line5": "About shadowing",
-      "line6": "Shadowing is a special form of training in which you listen to the presented audio and repeat it with a very short delay, which is about 1 sec. It involves listening, understanding, and speaking at the same time.",
-      "line7": "Script-shadowing means that you will be shadowing while viewing the content (script) of the presented audio. Please do not read aloud the script before the speech is presented but shadow while listening to the presented audio with the script. You may be asked to shadow a presented audio several times and script-shadow it only once. Each of your shadowings is to be recorded, but if you misread the script while script-shadowing, you must stop recording and start recording your script-shadowing again from the beginning. It should be noted that your script-shadowing will be used in the automatic analysis as the smoothest shadowing.",
-      "line8": "In both shadowing and script-shadowing, the recording automatically ends 5 seconds after the end of audio presentation. The recorded audio is then automatically transferred to the server. The transferred audio can be retrieved using its reference code.",
-      "line9": "Disclaimer",
-      "line10": "The developers of this site shall not be liable for any damages incurred by site users or third parties due to the use of this site or the inability to use this site.",
+      "line1": "The medical English online shadowing material, KOTONOHA Shadowing Saver, is currently being operated as Ver. 0.1. Each material includes a Japanese audio test and pre-test (explaining shadowing and reading methods). Please follow the instructions provided and conduct the test before proceeding with the shadowing exercises for each unit.",
+      "line2": "Upon completing each unit, you will be able to obtain a list of recorded voices of your own pronunciation. You can also review the presented audio and its script.",
+      "line3": "An instruction manual and a unique ID will be provided to registered users. The usage period for each ID is set individually, and once the period ends, any recorded voice data will be deleted. Shadowing exercises and the use of the review mode will also not be available after the expiration.",
+      "line4": "<Important Notes>",
+      "line5": "Chrome is the only supported browser for learning. Please avoid using Explorer or Firefox as they may cause malfunctions.",
+      "line6": "If you wish to verify your own pronunciation using the playback mode, please use headphones during shadowing or when reading English sentences. To ensure better audio quality, try to minimize sound leakage from your headphones and reduce background noise.",
+      "line7": "We recommend using a laptop computer for this material. Smartphones and iPads are not compatible.",
+      "line8": "<Term of Use and Discalimer>",
+      "line90":"The copyright of the learning content on KOTONOHA Shadowing Saver belongs to our company or the rights holders who have granted us permission to use it. Except for personal use by the individual user, replication, modification, adaptation, reproduction on other websites, print media, or other recording media is prohibited. For more details, please refer to ",
+      "line91":"this page",
+      "line92":".",
+      "_line1": "This Shadowing Saver is now in operation as ver %{version}.",
+      "_line2": "If you have any questions, please contact us at info[at]premium-english.biz. We may update the system as requested.",
+      "_line3": "Requirements for your recording environment",
+      "_line4": "Please record in a quiet room. Your recordings will be analyzed automatically. If your recordings are made with some noise, the accuracy of the analysis may be reduced.",
+      "_line5": "About shadowing",
+      "_line6": "Shadowing is a special form of training in which you listen to the presented audio and repeat it with a very short delay, which is about 1 sec. It involves listening, understanding, and speaking at the same time.",
+      "_line7": "Script-shadowing means that you will be shadowing while viewing the content (script) of the presented audio. Please do not read aloud the script before the speech is presented but shadow while listening to the presented audio with the script. You may be asked to shadow a presented audio several times and script-shadow it only once. Each of your shadowings is to be recorded, but if you misread the script while script-shadowing, you must stop recording and start recording your script-shadowing again from the beginning. It should be noted that your script-shadowing will be used in the automatic analysis as the smoothest shadowing.",
+      "_line8": "In both shadowing and script-shadowing, the recording automatically ends 5 seconds after the end of audio presentation. The recorded audio is then automatically transferred to the server. The transferred audio can be retrieved using its reference code.",
       "contact": "Contact Information",
       "mail": "info[at]premium-english.biz",
-      "name1": "Tazuko Nishimura(Premium Medical English)",
-      "name2": "© Copyright Kotonoha Learning Inc.",
-      "name3": ""
+      "name1": "© Copyright Kotonoha Learning Co., Ltd."
     },
     "recordingSearcher": {
       "title": "You can download recorded shadowing audios after completion.",
@@ -102,7 +110,7 @@
   },
   "component": {
     "about": {
-      "title": "About Shadowing Saver"
+      "title": "Regarding the use of KOTONOHA Shadowing Saver"
     }
   }
 }

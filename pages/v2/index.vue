@@ -248,11 +248,13 @@
           <RefCode v-if="isShowingRefCode || unit.isDone" :ref-code="refCode" />
         </v-card-text>
       </v-card>
+      <!--
       <About
         class="my-5"
         version="0.1"
-        linktermofuse="https://www.kotonohaproject.net/termofuse"
+        linktermofuse="https://www.kotonohaproject.net/termsofuse"
       />
+      -->
       <RecordingSearcher v-if="!isDemoMode" class="my-5" />
     </v-col>
     <AgreementDialog v-if="!isDemoMode" ref="agreementDialog" uid="uid" />
@@ -261,7 +263,7 @@
 
 <script>
 import { mapState } from 'vuex'
-import About from '~/components/About'
+// import About from '~/components/About'
 import RecordingSearcher from '~/components/RecordingSearcher'
 import AgreementDialog from '~/components/AgreementDialog'
 import RefCode from '~/components/RefCode'
@@ -297,7 +299,7 @@ const toHalfWidth = function (value) {
 
 export default {
   components: {
-    About,
+    //    About,
     RecordingSearcher,
     RefCode,
     AgreementDialog,

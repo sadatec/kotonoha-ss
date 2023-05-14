@@ -1,6 +1,7 @@
 <template>
   <v-card outlined>
-    <v-card-title style="background: #8f76d6; color: white">
+    <!-- <v-card-title style="background: #8f76d6; color: white"> -->
+    <v-card-title style="background: rgb(25, 118, 210); color: white">
       {{ $t('component.about.title') }}
     </v-card-title>
     <v-card-text class="mt-5">
@@ -43,7 +44,7 @@ export default {
     },
     linktermofuse: {
       type: String,
-      default: 'https://www.kotonohaproject.net/termofuse',
+      default: 'https://www.kotonohaproject.net/termsofuse',
     },
   },
 }

@@ -4,9 +4,9 @@ import fs from 'fs'
 
 export default {
   router: {
-     // base: '/',
+     base: '/',
      // base: '/shadowingsaver/', // For prd
-     base: '/dev/', // For dev
+     // base: '/dev/', // For dev
   },
   // Disable server-side rendering: https://go.nuxtjs.dev/ssr-mode
   ssr: false,

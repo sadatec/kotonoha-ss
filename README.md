@@ -46,12 +46,10 @@ yarn build && yarn generate
 
 ```
 
-その後はathena経由でheraにscpでファイルを転送。コマンド例は以下。
+その後はscpでファイルを転送。コマンド例は以下。
 
 ```bash
-scp -r dist ath:
-ssh ath
-scp -r -P 6767 dist hera:
-ssh hera -p 6767
-cp -r dist/* /var/www/gavo/shadowingsaver/dev
+scp -r dist targethost:
+ssh targethost
+cp -r dist/* /publicdir/shadowingsaver/
 ```
